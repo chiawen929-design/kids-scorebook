@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sherry & Lulu 積分表（存提制＋自訂）</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <h1>Sherry & Lulu 積分表</h1>
+
+  <div class="subbar">
+    <div class="date-badge">📅 今日日期：<b id="todayLabel">—</b></div>
+    <button id="openMonthly" class="btn">本月紀錄</button>
+  </div>
+
+  <!-- 概況 -->
+  <div class="row">
+    <div class="card">
+      <h3>
+        Sherry 概況 <span class="pill">姐姐</span>
+        <span class="head-actions">
+          <button id="resetToday-s" class="btn subtle" title="清空 Sherry 今日（不影響累積）">重置今日</button>
+        </span>
+      </h3>
+      <div class="sum-grid">
+        <div class="kpi">今日小計<br><b id="today-s">0</b> 點</div>
+        <div class="kpi">累積分數（至昨日）<br><b id="bank-s">0</b> 點</div>
+        <div class="kpi">今日兌換<br><b id="redeem-today-s">0</b> 點</div>
+      </div>
+      <div class="flex" style="margin-top:10px; flex-wrap:wrap;">
+        <input id="setRedeem-s-amt" class="amt" type="number" min="0" step="1" placeholder="今天要兌換總點數">
+        <input id="setRedeem-s-reason" class="text" type="text" placeholder="兌換原因（可填）">
+        <button id="setRedeem-s" class="btn yellow">兌換</button>
+        <button id="clearRedeem-s" class="btn gray">清除今日兌換</button>
+      </div>
+      <div class="hint" id="lock-s" style="display:none;color:#c00">（非今日：唯讀）</div>
+    </div>
+
+    <div class="card">
+      <h3>
+        Lulu 概況 <span class="pill">妹妹</span>
+        <span class="head-actions">
+          <button id="resetToday-l" class="btn subtle" title="清空 Lulu 今日（不影響累積）">重置今日</button>
+        </span>
+      </h3>
+      <div class="sum-grid">
+        <div class="kpi">今日小計<br><b id="today-l">0</b> 點</div>
+        <div class="kpi">累積分數（至昨日）<br><b id="bank-l">0</b> 點</div>
+        <div class="kpi">今日兌換<br><b id="redeem-today-l">0</b> 點</div>
+      </div>
+      <div class="flex" style="margin-top:10px; flex-wrap:wrap;">
+        <input id="setRedeem-l-amt" class="amt" type="number" min="0" step="1" placeholder="今天要兌換總點數">
+        <input id="setRedeem-l-reason" class="text" type="text" placeholder="兌換原因（可填）">
+        <button id="setRedeem-l" class="btn pink">兌換</button>
+        <button id="clearRedeem-l" class="btn gray">清除今日兌換</button>
+      </div>
+      <div class="hint" id="lock-l" style="display:none;color:#c00">（非今日：唯讀）</div>
+    </div>
+  </div>
+
+  <!-- 今日任務 -->
+  <h3 class="section-title">今日任務</h3>
+  <div class="row" style="grid-template-columns:1fr;">
+    <table class="task-table">
+      <thead>
+        <tr>
+          <th style="width:28%;">行為 / 項目</th>
+          <th>加分</th>
+          <th>扣分</th>
+          <th style="width:22%;">Sherry（擇一）</th>
+          <th style="width:22%;">Lulu（擇一）</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-all">
+        <!-- 特殊加減分（上方獨立一列，可編輯清單） -->
+        <tr>
+          <td>
+            ⭐ 特殊加減分（項目/原因）
+            <div style="margin-top:6px;"><input id="custom-reason" class="text" type="text" placeholder="例：幫忙做家務 / 頂嘴 / 物品遺失…"></div>
+          </td>
+          <td class="plus">—</td>
+          <td class="minus">—</td>
+
+          <!-- Sherry -->
+          <td class="child-choose custom-cell">
+            <div class="custom-col">
+              <div class="custom-inline">
+                <span class="mob-name">Sherry</span>
+                <input id="custom-s-val" class="amt" type="number" step="1" placeholder="請輸入分數">
+                <button id="custom-s-add" class="btn yellow">加入 Sherry</button>
+              </div>
+              <ul id="custom-s-list" class="mini-list"></ul>
+            </div>
+          </td>
+
+          <!-- Lulu -->
+          <td class="child-choose custom-cell">
+            <div class="custom-col">
+              <div class="custom-inline">
+                <span class="mob-name">Lulu</span>
+                <input id="custom-l-val" class="amt" type="number" step="1" placeholder="請輸入分數">
+                <button id="custom-l-add" class="btn pink">加入 Lulu</button>
+              </div>
+              <ul id="custom-l-list" class="mini-list"></ul>
+            </div>
+          </td>
+        </tr>
+
+        <!-- 類別與固定項目（JS 生成） -->
+      </tbody>
+    </table>
+
+    <!-- 評分表尾端送出（手機：整組換行，按鈕獨立一行） -->
+    <div class="submit-bar">
+      <div class="preview">
+        <span class="pill soft">今日評分小計</span>
+        <div class="preview-pair" id="previewPair">
+          <span>Sherry：<b id="preview-s">0</b> 點</span>
+          <span class="sep">｜</span>
+          <span>Lulu：<b id="preview-l">0</b> 點</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="submit-both" class="btn mint">送出今日分數</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 說明（簡版） -->
+  <div class="smallprint" style="max-width:1100px;margin:14px auto 0;">
+    <h4>🎁 獎勵辦法</h4>
+    <ul class="reward">
+      <li>1 點 = 1 元。</li>
+      <li>可領現金、買文具/玩具/門票，或兌換請求（請爸爸媽媽帶你出去玩等）。</li>
+    </ul>
+  </div>
+
+  <!-- 月紀錄 Modal（存摺樣式） -->
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <button class="btn gray" id="closeModal" style="float:right;">關閉</button>
+      <h2 id="modalTitle">本月紀錄</h2>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script defer src="./main.js"></script>
+</body>
+</html>
